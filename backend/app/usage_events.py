@@ -31,7 +31,7 @@ _REQUIRED = ("id", "provider", "model")
 
 
 class EventError(Exception):
-   
+    pass
 
 def new_usage_row(**fields) -> dict:
 

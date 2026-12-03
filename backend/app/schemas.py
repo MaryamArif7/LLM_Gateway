@@ -30,9 +30,9 @@ class ProviderKeyOut(BaseModel):
     status: str
     created_at: datetime
 
-
+VARIANT_NAME_PATTERN =r"^[a-z0-9_.\-]{1,50}$"
 FEATURE_TAG_PATTERN = r"^[a-z0-9_.\-]{1,50}$"
-
+PROMPT_NAME_PATTERN = r"^[a-zA-Z0-9_-]{1,64}$"
 
 def _clean_feature_tag(value):
     if value is None:
@@ -80,7 +80,7 @@ class CompareRequest(BaseModel):
 class BudgetIn(BaseModel):
     threshold_amount: float | None = Field(default=None, gt=0, le=1_000_000)
     notify_at_percent: int = Field(default=80, ge=1, le=100)
-AX_TEMPLATE_CHARS = 20_000
+MAX_TEMPLATE_CHARS = 20_000
 
 
 class PromptCreate(BaseModel):
