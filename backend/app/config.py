@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     CACHE_TTL_SECONDS: int = 3600
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
     METRICS_TOKEN: str = ""
+    JWT_SECRET: str = "kjheruywlskuweroksjdfhwefrtyuhger"
+    JWT_EXPIRE_MINUTES: int = 60 * 24 * 7
+    AUTH_RATE_LIMIT_PER_MINUTE: int = 20
+    LOGIN_MAX_FAILURES: int = 5
+    LOGIN_LOCKOUT_SECONDS: int = 900
     BREAKER_FAILURE_THRESHOLD: int = 5
     BREAKER_FAILURE_RATIO: float = 0.5
     BREAKER_WINDOW_SECONDS: int = 60

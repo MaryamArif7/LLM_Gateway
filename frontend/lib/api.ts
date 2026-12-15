@@ -2,10 +2,18 @@
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 const STORAGE_KEY = "gateway_api_key";
-
+const TOKEN_KEY = "gateway_token";
 export function getStoredKey(): string | null {
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(STORAGE_KEY);
+}
+
+export function setSession(token: string) {
+  window.localStorage.setItem(TOKEN_KEY, token);
+}
+export function clearSession() {
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(STORAGE_KEY);
 }
 
 export function setStoredKey(key: string) {
@@ -20,7 +28,12 @@ function authHeaders(): Record<string, string> {
   const key = getStoredKey();
   return key ? { Authorization: `Bearer ${key}` } : {};
 }
-
+function handleUnauthorized() {
+  clearSession();
+  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+    window.location.assign("/login");
+  }
+}
 async function request(path: string, options: RequestInit = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -32,6 +45,9 @@ async function request(path: string, options: RequestInit = {}) {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
     throw new Error(body.detail || `Request failed: ${res.status}`);
   }
   return res.json();
@@ -39,10 +55,39 @@ async function request(path: string, options: RequestInit = {}) {
 
 
 
-export function signup(email: string) {
-  return request(`/api/auth/signup?email=${encodeURIComponent(email)}`, { method: "POST" });
+
+
+export type AuthUser = { id: string; email: string; has_password: boolean; created_at: string };
+export type AuthResponse = { access_token: string; token_type: string; expires_in: number; user: AuthUser };
+
+export async function signup(email: string, password: string): Promise<AuthResponse> {
+  const result = await request("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password }) }, false);
+  setSession(result.access_token);
+  return result;
 }
 
+export async function login(email: string, password: string): Promise<AuthResponse> {
+  const result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }, false);
+  setSession(result.access_token);
+  return result;
+}
+
+export function logout() {
+  clearSession();
+}
+
+export function getMe(): Promise<AuthUser> {
+  return request("/api/auth/me");
+}
+
+export async function changePassword(currentPassword: string | null, newPassword: string): Promise<AuthResponse> {
+  const result = await request("/api/auth/password", {
+    method: "POST",
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+  setSession(result.access_token);
+  return result;
+}
 export function createGatewayKey(name: string) {
   return request("/api/keys", { method: "POST", body: JSON.stringify({ name }) });
 }

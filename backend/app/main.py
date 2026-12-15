@@ -7,7 +7,7 @@ from app.database import init_db
 from app.middleware import MetricsMiddleware
 from app.usage_events import publisher
 from app.routes import auth, chat, compare, health, keys, metrics, provider_keys, usage
-#from app import experiments, models, prompts
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

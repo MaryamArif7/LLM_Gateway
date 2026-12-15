@@ -1,4 +1,4 @@
-"""Split test helpers: which variant does a request get?"""
+
 import hashlib
 import logging
 import secrets

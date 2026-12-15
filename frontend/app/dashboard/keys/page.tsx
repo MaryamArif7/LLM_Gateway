@@ -68,6 +68,14 @@ export default function KeysPage() {
     }
   }
 
+
+
+  function handleUseThisBrowser() {
+    clearStoredKey();
+    setActiveKey(null);
+    setKeys([]);
+  }
+
   async function handleRevoke(id: string) {
     try {
       await revokeGatewayKey(id);
@@ -77,42 +85,9 @@ export default function KeysPage() {
     }
   }
 
-  function handleUseThisBrowser() {
-    clearStoredKey();
-    setActiveKey(null);
-    setKeys([]);
-  }
+  
+  if (!activeKey) return null;
 
-
-  if (!activeKey) {
-    return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-5 text-foreground">
-        <h1 className="text-2xl font-semibold">Get your gateway key</h1>
-        <p className="text-sm text-muted-foreground">
-          No password needed for now, just an email to identify your account. This creates your first key.
-        </p>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm outline-none focus:border-primary/50"
-        />
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <button
-          onClick={handleSignup}
-          disabled={loading || !email.trim()}
-          className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
-        >
-          {loading ? "Creating..." : "Create my key"}
-        </button>
-        <p className="text-xs text-muted-foreground">
-          Already have a key from before? Paste it directly using the field below.
-        </p>
-        <PasteExistingKey onSet={(k) => setActiveKey(k)} />
-      </div>
-    );
-  }
 
 
   return (
