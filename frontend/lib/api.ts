@@ -1,11 +1,9 @@
-
-
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 const STORAGE_KEY = "gateway_api_key";
 const TOKEN_KEY = "gateway_token";
 export function getStoredKey(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(STORAGE_KEY);
+  return window.localStorage.getItem(TOKEN_KEY) ?? window.localStorage.getItem(STORAGE_KEY);
 }
 
 export function setSession(token: string) {
@@ -34,29 +32,24 @@ function handleUnauthorized() {
     window.location.assign("/login");
   }
 }
-async function request(path: string, options: RequestInit = {}) {
+async function request(path: string, options: RequestInit = {}, auth = true) {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders(),
+      ...(auth ? authHeaders() : {}),
       ...options.headers,
     },
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    if (res.status === 401) {
+    if (res.status === 401 && auth) {
       handleUnauthorized();
     }
     throw new Error(body.detail || `Request failed: ${res.status}`);
   }
   return res.json();
 }
-
-
-
-
-
 export type AuthUser = { id: string; email: string; has_password: boolean; created_at: string };
 export type AuthResponse = { access_token: string; token_type: string; expires_in: number; user: AuthUser };
 
@@ -113,9 +106,6 @@ export function listProviderKeys() {
 export function removeProviderKey(id: string) {
   return request(`/api/provider-keys/${id}`, { method: "DELETE" });
 }
-
-
-
 export type UsageTotals = {
   requests: number;
   input_tokens: number;
